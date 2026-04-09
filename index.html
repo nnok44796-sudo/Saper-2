@@ -2,23 +2,388 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
     <title>САПЁР | Мобильная версия</title>
-    <link rel="stylesheet" href="style.css">
     <style>
-        /* Дополнительные стили для мобильного тултипа */
+        /* Базовые стили и анимации */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            transition: background 0.4s ease, color 0.3s ease;
+            overflow-x: hidden;
+            overflow-y: auto;
+            touch-action: pan-x pan-y;
+        }
+
+        /* ДИЗАЙН 1: Светлый элегантный */
+        body.design-light {
+            background: linear-gradient(145deg, #f5f3f0 0%, #e8e4df 100%);
+            color: #2c2b2a;
+        }
+        body.design-light .game-container {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.5);
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.15);
+        }
+        body.design-light .cell {
+            background: #faf8f5;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05), inset 0 1px 0 rgba(255,255,255,0.8);
+            color: #5a4a3a;
+        }
+        body.design-light .cell.revealed { background: #f0ede8; color: #8b7355; }
+        body.design-light .stat, body.design-light .new-game-btn {
+            background: rgba(255,255,255,0.8);
+            border: 1px solid rgba(0,0,0,0.08);
+        }
+        body.design-light .diff-btn {
+            background: rgba(255,255,255,0.8);
+            border: 1px solid rgba(0,0,0,0.08);
+            color: #4a3a2a;
+        }
+        body.design-light .diff-btn.active {
+            background: #c4b5a0;
+            color: white;
+            border-color: #c4b5a0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        body.design-light .diff-btn:hover:not(.active) {
+            background: #e8e0d5;
+        }
+        body.design-light .title { color: #3d2b1a; text-shadow: 2px 2px 8px rgba(0,0,0,0.05); }
+        body.design-light .design-btn { background: #e0dbd4; color: #3a2a1a; }
+        body.design-light .design-btn.active { background: #c4b5a0; color: white; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+
+        /* ДИЗАЙН 2: Тёмный премиум */
+        body.design-dark {
+            background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 100%);
+            color: #e2e2e2;
+        }
+        body.design-dark .game-container {
+            background: rgba(15, 25, 45, 0.85);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(100, 150, 255, 0.25);
+            box-shadow: 0 25px 45px rgba(0,0,0,0.3);
+        }
+        body.design-dark .cell {
+            background: #1e2a3a;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            color: #b8d0e0;
+        }
+        body.design-dark .cell.revealed { background: #2a3a4a; color: #90c0e0; }
+        body.design-dark .stat, body.design-dark .new-game-btn {
+            background: rgba(30, 40, 55, 0.9);
+            border: 1px solid rgba(100, 150, 255, 0.3);
+        }
+        body.design-dark .diff-btn {
+            background: rgba(30, 40, 55, 0.9);
+            border: 1px solid rgba(100, 150, 255, 0.3);
+            color: #a0c0e0;
+        }
+        body.design-dark .diff-btn.active {
+            background: #4a7a9a;
+            color: white;
+            border-color: #6aa9cc;
+            box-shadow: 0 0 12px rgba(100,150,255,0.3);
+        }
+        body.design-dark .diff-btn:hover:not(.active) {
+            background: #3a5a7a;
+        }
+        body.design-dark .title { color: #7aa9ff; text-shadow: 0 0 10px rgba(100,150,255,0.3); }
+        body.design-dark .design-btn { background: #2a3a4a; color: #b8d0ff; }
+        body.design-dark .design-btn.active { background: #4a7a9a; color: white; box-shadow: 0 0 12px rgba(100,150,255,0.3); }
+
+        /* ДИЗАЙН 3: Розовое золото / гламур */
+        body.design-rose {
+            background: linear-gradient(145deg, #2d1b2e 0%, #1f1225 100%);
+            color: #f5e0f0;
+        }
+        body.design-rose .game-container {
+            background: rgba(50, 25, 55, 0.85);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 160, 210, 0.5);
+            box-shadow: 0 25px 45px rgba(255, 80, 160, 0.15);
+        }
+        body.design-rose .cell {
+            background: #3a2840;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            color: #ffcfdf;
+        }
+        body.design-rose .cell.revealed { background: #4a3850; color: #ffb0d0; }
+        body.design-rose .stat, body.design-rose .new-game-btn {
+            background: rgba(65, 35, 70, 0.9);
+            border: 1px solid rgba(255, 140, 200, 0.4);
+        }
+        body.design-rose .diff-btn {
+            background: rgba(65, 35, 70, 0.9);
+            border: 1px solid rgba(255, 140, 200, 0.4);
+            color: #ffcfdf;
+        }
+        body.design-rose .diff-btn.active {
+            background: #c96bb0;
+            color: white;
+            border-color: #ff9fdf;
+            box-shadow: 0 0 12px rgba(255,100,180,0.4);
+        }
+        body.design-rose .diff-btn:hover:not(.active) {
+            background: #a04f8a;
+        }
+        body.design-rose .title { color: #ffb8e0; text-shadow: 0 0 12px rgba(255,120,180,0.4); }
+        body.design-rose .design-btn { background: #4a3050; color: #ffcfdf; }
+        body.design-rose .design-btn.active { background: #c96bb0; color: white; box-shadow: 0 0 12px rgba(255,100,180,0.4); }
+
+        /* Основные стили (общие) */
+        .game-wrapper {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .game-container {
+            max-width: 100%;
+            width: 100%;
+            margin: 0 auto;
+            padding: 16px 12px 20px;
+            border-radius: 36px;
+            transition: all 0.3s ease;
+        }
+
+        .header { text-align: center; margin-bottom: 16px; }
+
+        .title {
+            font-size: clamp(1.6rem, 6vw, 3rem);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 12px;
+            transition: all 0.3s;
+        }
+
+        /* Панель выбора дизайнов */
+        .design-bar {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        .design-btn {
+            font-family: inherit;
+            padding: 6px 14px;
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(8px);
+            border: none;
+            touch-action: manipulation;
+        }
+
+        .stats-panel {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin: 12px 0 16px;
+            flex-wrap: wrap;
+        }
+        .stat, .new-game-btn {
+            backdrop-filter: blur(12px);
+            border-radius: 60px;
+            transition: all 0.2s;
+        }
+        .stat {
+            padding: 6px 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.1rem;
+        }
+        .value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            font-family: monospace;
+            letter-spacing: 2px;
+        }
+        .new-game-btn {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            touch-action: manipulation;
+        }
+        .new-game-btn:active { transform: scale(0.95); }
+        
+        .difficulty {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin: 12px 0 16px;
+            flex-wrap: wrap;
+        }
+        .diff-btn {
+            padding: 6px 16px;
+            border-radius: 60px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            backdrop-filter: blur(8px);
+            touch-action: manipulation;
+        }
+        .diff-btn:active { transform: scale(0.96); }
+
+        /* Игровое поле - оптимизировано для телефонов */
+        .board-scroll {
+            overflow-x: auto;
+            overflow-y: auto;
+            display: flex;
+            justify-content: center;
+            border-radius: 24px;
+            padding: 4px;
+            -webkit-overflow-scrolling: touch;
+        }
+        .board {
+            display: grid;
+            gap: 3px;
+            padding: 12px;
+            border-radius: 24px;
+            width: fit-content;
+            margin: 0 auto;
+            transition: all 0.2s;
+        }
+        
+        /* Клетки - размер автоматически подстраивается */
+        .cell {
+            width: clamp(28px, 7vw, 48px);
+            height: clamp(28px, 7vw, 48px);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(0.85rem, 3.5vw, 1.5rem);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            position: relative;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .cell:active {
+            transform: scale(0.96);
+        }
+        .cell.revealed:active {
+            transform: none;
+        }
+        .cell.revealed {
+            cursor: default;
+        }
+        .cell.flagged::before {
+            content: '⚑';
+            font-size: clamp(1rem, 4vw, 1.6rem);
+            display: block;
+            animation: flagPop 0.2s ease;
+        }
+        @keyframes flagPop {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .cell.mine {
+            animation: mineShake 0.3s ease;
+        }
+        @keyframes mineShake {
+            0%,100%{ transform: translateX(0); }
+            25%{ transform: translateX(-2px); }
+            75%{ transform: translateX(2px); }
+        }
+        .cell.revealed {
+            animation: revealPop 0.12s ease-out;
+        }
+        @keyframes revealPop {
+            0% { transform: scale(0.92); opacity: 0.7; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Модалка */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(12px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            animation: fadeIn 0.2s ease;
+        }
+        .modal.show { display: flex; }
+        @keyframes fadeIn {
+            from { opacity: 0; backdrop-filter: blur(0); }
+            to { opacity: 1; backdrop-filter: blur(12px); }
+        }
+        .modal-content {
+            background: rgba(30,30,45,0.95);
+            backdrop-filter: blur(20px);
+            padding: 28px 40px;
+            border-radius: 40px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 25px 45px rgba(0,0,0,0.3);
+            margin: 20px;
+        }
+        .modal-content h2 {
+            font-size: 1.6rem;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        .modal-content button {
+            background: rgba(139,92,246,0.3);
+            border: 1px solid rgba(139,92,246,0.6);
+            padding: 10px 28px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            color: inherit;
+            touch-action: manipulation;
+        }
+        .modal-content button:active {
+            transform: scale(0.96);
+        }
+
+        /* Мобильный тултип */
         .mobile-tip {
             display: none;
             position: fixed;
-            bottom: 20px;
+            bottom: 16px;
             left: 50%;
             transform: translateX(-50%);
-            background: rgba(0,0,0,0.8);
+            background: rgba(0,0,0,0.85);
             backdrop-filter: blur(12px);
             color: white;
-            padding: 8px 20px;
+            padding: 8px 18px;
             border-radius: 40px;
-            font-size: 0.8rem;
+            font-size: 0.7rem;
             font-weight: 500;
             z-index: 150;
             pointer-events: none;
@@ -36,9 +401,31 @@
             .mobile-tip.show-tip {
                 display: block;
             }
-            .cell {
-                touch-action: manipulation;
+            body {
+                padding: 8px;
+                align-items: flex-start;
             }
+            .game-container {
+                padding: 12px 10px 16px;
+            }
+            .board {
+                gap: 2px;
+                padding: 8px;
+            }
+        }
+
+        /* Скролл */
+        .board-scroll::-webkit-scrollbar {
+            height: 4px;
+            width: 4px;
+        }
+        .board-scroll::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.1);
+            border-radius: 10px;
+        }
+        .board-scroll::-webkit-scrollbar-thumb {
+            background: rgba(139,92,246,0.4);
+            border-radius: 10px;
         }
     </style>
 </head>
@@ -47,7 +434,7 @@
     <div class="game-container">
         <header class="header">
             <h1 class="title">✦ САПЁР ✦</h1>
-
+            
             <div class="design-bar">
                 <button class="design-btn" data-design="light">🌿 СВЕТЛЫЙ</button>
                 <button class="design-btn" data-design="dark">🌙 ТЁМНЫЙ</button>
@@ -79,7 +466,6 @@
 
 <script>
     (function(){
-        // DOM элементы
         const boardEl = document.getElementById('board');
         const timerEl = document.getElementById('timer');
         const minesLeftEl = document.getElementById('mines-left');
@@ -91,7 +477,6 @@
         const diffBtns = document.querySelectorAll('.diff-btn');
         const designBtns = document.querySelectorAll('.design-btn');
 
-        // Параметры игры
         let rows = 9, cols = 9, totalMines = 10;
         let boardData = [];
         let revealed = [];
@@ -101,10 +486,9 @@
         let gameOver = false;
         let firstClick = true;
 
-        // Переменные для обработки долгого нажатия (мобильные устройства)
+        // Для долгого нажатия
         let longPressTimer = null;
-        let activeCell = null;
-        let isLongPressTriggered = false;
+        let activeCellCoords = null;
 
         const difficulties = {
             easy:   { rows: 9,  cols: 9,  mines: 10 },
@@ -112,7 +496,6 @@
             hard:   { rows: 16, cols: 16, mines: 60 }
         };
 
-        // Показываем подсказку для мобильных
         function showMobileTip(message) {
             if(window.innerWidth > 768) return;
             let tip = document.querySelector('.mobile-tip');
@@ -123,12 +506,9 @@
             }
             tip.textContent = message;
             tip.classList.add('show-tip');
-            setTimeout(() => {
-                tip.classList.remove('show-tip');
-            }, 2000);
+            setTimeout(() => tip.classList.remove('show-tip'), 2000);
         }
 
-        // === ДИЗАЙН СИСТЕМА ===
         function setDesign(design) {
             document.body.classList.remove('design-light', 'design-dark', 'design-rose');
             document.body.classList.add(`design-${design}`);
@@ -137,27 +517,21 @@
                 if(btn.dataset.design === design) btn.classList.add('active');
                 else btn.classList.remove('active');
             });
-            const activeDiff = document.querySelector('.diff-btn.active');
-            if(activeDiff) {
-                activeDiff.style.transform = 'scale(0.99)';
-                setTimeout(() => { activeDiff.style.transform = ''; }, 50);
-            }
         }
-
+        
         const savedDesign = localStorage.getItem('minesweeper-design');
         if(savedDesign && ['light','dark','rose'].includes(savedDesign)) {
             setDesign(savedDesign);
         } else {
             setDesign('light');
         }
-
+        
         designBtns.forEach(btn => {
             btn.addEventListener('click', () => setDesign(btn.dataset.design));
         });
 
-        // === Логика сапёра ===
         function formatTime(t) { return String(Math.min(999, t)).padStart(3, '0'); }
-
+        
         function updateMinesUI() {
             let flaggedCount = 0;
             for(let i=0;i<rows;i++) for(let j=0;j<cols;j++) if(flagged[i][j]) flaggedCount++;
@@ -170,69 +544,64 @@
 
         function buildBoardUI() {
             boardEl.innerHTML = '';
-            boardEl.style.gridTemplateColumns = `repeat(${cols}, minmax(clamp(38px, 5.8vw, 56px), auto))`;
+            let cellSize = 'clamp(28px, 7vw, 48px)';
+            boardEl.style.gridTemplateColumns = `repeat(${cols}, ${cellSize})`;
             for(let r=0; r<rows; r++) {
                 for(let c=0; c<cols; c++) {
                     const cell = document.createElement('div');
                     cell.classList.add('cell');
                     cell.dataset.row = r;
                     cell.dataset.col = c;
-
-                    // Универсальные обработчики (работают и на мышке, и на таче)
-                    // Клик / тап (открыть клетку)
+                    
+                    // Обычный клик (открыть)
                     cell.addEventListener('click', (e) => {
                         e.stopPropagation();
-                        // Если это было долгое нажатие - игнорируем клик
-                        if(isLongPressTriggered) {
-                            isLongPressTriggered = false;
-                            return;
-                        }
+                        if(longPressTimer) return;
                         leftClick(r,c);
                     });
-
-                    // Контекстное меню (ПКМ на десктопе)
+                    
+                    // ПКМ на десктопе
                     cell.addEventListener('contextmenu', (e) => {
                         e.preventDefault();
                         rightClick(r,c);
                     });
-
-                    // === МОБИЛЬНЫЕ ОБРАБОТЧИКИ (долгое нажатие для флага) ===
+                    
+                    // Мобильное долгое нажатие
                     cell.addEventListener('touchstart', (e) => {
-                        // Не предотвращаем сразу, чтобы не блокировать скролл
-                        activeCell = {r, c, cell};
+                        e.preventDefault(); // Предотвращаем выделение текста
+                        activeCellCoords = {r, c};
                         longPressTimer = setTimeout(() => {
-                            // Долгое нажатие сработало - ставим флаг
-                            if(!gameOver && activeCell && !revealed[activeCell.r][activeCell.c]) {
-                                isLongPressTriggered = true;
-                                rightClick(activeCell.r, activeCell.c);
-                                // Вибрация если поддерживается
-                                if(navigator.vibrate) navigator.vibrate(50);
+                            if(activeCellCoords && !gameOver && !revealed[activeCellCoords.r][activeCellCoords.c]) {
+                                rightClick(activeCellCoords.r, activeCellCoords.c);
+                                if(navigator.vibrate) navigator.vibrate(40);
                                 showMobileTip('⚑ Флаг установлен');
                             }
                             longPressTimer = null;
-                            activeCell = null;
-                        }, 500);
+                            activeCellCoords = null;
+                        }, 450);
                     });
-
+                    
                     cell.addEventListener('touchend', (e) => {
+                        e.preventDefault();
                         if(longPressTimer) {
                             clearTimeout(longPressTimer);
                             longPressTimer = null;
-                            activeCell = null;
+                            // Если не было долгого нажатия, эмулируем обычный клик
+                            if(activeCellCoords && !gameOver && !flagged[activeCellCoords.r][activeCellCoords.c] && !revealed[activeCellCoords.r][activeCellCoords.c]) {
+                                leftClick(activeCellCoords.r, activeCellCoords.c);
+                            }
+                            activeCellCoords = null;
                         }
-                        // Сбрасываем флаг через небольшую задержку, чтобы клик успел отработать
-                        setTimeout(() => { isLongPressTriggered = false; }, 100);
                     });
-
+                    
                     cell.addEventListener('touchcancel', (e) => {
                         if(longPressTimer) {
                             clearTimeout(longPressTimer);
                             longPressTimer = null;
-                            activeCell = null;
                         }
-                        isLongPressTriggered = false;
+                        activeCellCoords = null;
                     });
-
+                    
                     boardEl.appendChild(cell);
                 }
             }
@@ -245,7 +614,7 @@
                     if(!cell) continue;
                     cell.classList.remove('revealed', 'flagged', 'mine');
                     cell.innerHTML = '';
-
+                    
                     if(flagged[r][c] && !revealed[r][c]) {
                         cell.classList.add('flagged');
                     }
@@ -342,14 +711,6 @@
 
         function rightClick(row,col) {
             if(gameOver) return;
-            if(firstClick) {
-                // Можно ставить флаги даже до первого клика (некоторые так любят)
-                if(revealed[row][col]) return;
-                flagged[row][col] = !flagged[row][col];
-                updateMinesUI();
-                refreshVisuals();
-                return;
-            }
             if(revealed[row][col]) return;
             flagged[row][col] = !flagged[row][col];
             updateMinesUI();
@@ -401,14 +762,8 @@
         }
 
         function resetGame() {
-            // Очищаем таймеры долгого нажатия
-            if(longPressTimer) {
-                clearTimeout(longPressTimer);
-                longPressTimer = null;
-            }
-            activeCell = null;
-            isLongPressTriggered = false;
-
+            if(longPressTimer) clearTimeout(longPressTimer);
+            activeCellCoords = null;
             clearInterval(timerInterval);
             gameOver = false;
             firstClick = true;
@@ -422,12 +777,8 @@
             updateMinesUI();
             buildBoardUI();
             refreshVisuals();
-
-            // Показываем подсказку на мобильных
             if(window.innerWidth <= 768) {
-                setTimeout(() => {
-                    showMobileTip('👆 Коснитесь — открыть | ✨ Зажмите — флаг');
-                }, 500);
+                setTimeout(() => showMobileTip('👆 Коснитесь — открыть | ✨ Зажмите — флаг'), 500);
             }
         }
 
@@ -443,36 +794,15 @@
             });
             resetGame();
             updateMinesUI();
-            const scrollDiv = document.querySelector('.board-scroll');
-            if(scrollDiv) scrollDiv.scrollLeft = 0;
+            document.querySelector('.board-scroll')?.scrollTo(0, 0);
         }
 
-        // Обработчики
         newGameBtn.addEventListener('click', resetGame);
         restartBtn.addEventListener('click', () => { resetGame(); modal.classList.remove('show'); });
         diffBtns.forEach(btn => btn.addEventListener('click', () => setDifficulty(btn.dataset.level)));
 
-        // Инициализация
-        rows = 9; cols = 9; totalMines = 10;
         resetGame();
         updateMinesUI();
-
-        // Показываем подсказку при загрузке на мобильных
-        if(window.innerWidth <= 768) {
-            setTimeout(() => {
-                showMobileTip('👆 Коснитесь — открыть | ✨ Зажмите — флаг');
-            }, 800);
-        }
-
-        // Адаптация при изменении размера
-        window.addEventListener('resize', () => {
-            if(boardEl) boardEl.style.gridTemplateColumns = `repeat(${cols}, minmax(clamp(38px, 5.8vw, 56px), auto))`;
-        });
-
-        // Предотвращаем зуминг при двойном тапе на поле (опционально)
-        document.querySelector('.board-scroll')?.addEventListener('touchstart', (e) => {
-            if(e.touches.length > 1) e.preventDefault();
-        }, { passive: false });
     })();
 </script>
 </body>
